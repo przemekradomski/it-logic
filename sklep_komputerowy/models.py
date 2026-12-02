@@ -45,6 +45,7 @@ class SellerProduct(models.Model):
     category = models.CharField(max_length=40)
     price = models.DecimalField(max_digits=10, decimal_places=2)
     description = models.TextField(max_length=5000, blank=True, default='')
+    specifications = models.JSONField(default=list, blank=True)
     discount_percent = models.PositiveSmallIntegerField(default=0)
     image = models.FileField(upload_to='seller_products/')
     created_at = models.DateTimeField(auto_now_add=True)
@@ -69,6 +70,7 @@ class SellerProduct(models.Model):
             'price': f'{price:.2f} zł'.replace('.', ','),
             'priceValue': float(price),
             'description': self.description,
+            'specifications': self.specifications,
             'seller': self.seller.username,
             'discountPercent': self.discount_percent,
             'discountPrice': f'{discount_price:.2f} zł'.replace('.', ','),

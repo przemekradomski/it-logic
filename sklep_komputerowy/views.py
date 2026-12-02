@@ -177,6 +177,25 @@ def _current_seller(request):
     return seller, None
 
 
+def _parse_specifications(raw_value):
+    try:
+        values = json.loads(raw_value or '[]')
+    except (json.JSONDecodeError, TypeError):
+        return None, 'Specyfikacja ma nieprawidłowy format.'
+    if not isinstance(values, list) or len(values) > 50:
+        return None, 'Specyfikacja może zawierać maksymalnie 50 pozycji.'
+    specifications = []
+    for item in values:
+        if not isinstance(item, dict):
+            return None, 'Każda pozycja specyfikacji musi mieć nazwę i wartość.'
+        name = item.get('name', '').strip() if isinstance(item.get('name', ''), str) else ''
+        value = item.get('value', '').strip() if isinstance(item.get('value', ''), str) else ''
+        if not name or not value or len(name) > 100 or len(value) > 500:
+            return None, 'Uzupełnij nazwę i wartość specyfikacji (maks. 100 i 500 znaków).'
+        specifications.append({'name': name, 'value': value})
+    return specifications, None
+
+
 @require_http_methods(['GET', 'POST'])
 def api_seller_create_product(request):
     seller, error = _current_seller(request)
@@ -191,6 +210,7 @@ def api_seller_create_product(request):
     category = request.POST.get('category', '').strip()
     raw_price = request.POST.get('price', '').strip()
     description = request.POST.get('description', '').strip()
+    specifications, specifications_error = _parse_specifications(request.POST.get('specifications', '[]'))
     raw_discount_percent = request.POST.get('discount_percent', '0').strip()
     image = request.FILES.get('image')
 
@@ -200,6 +220,8 @@ def api_seller_create_product(request):
         return JsonResponse({'error': 'Wybierz prawidłową kategorię.'}, status=400)
     if len(description) > 5000:
         return JsonResponse({'error': 'Opis może mieć maksymalnie 5000 znaków.'}, status=400)
+    if specifications_error:
+        return JsonResponse({'error': specifications_error}, status=400)
     try:
         price = Decimal(raw_price)
     except InvalidOperation:
@@ -237,6 +259,7 @@ def api_seller_create_product(request):
         category=category,
         price=price,
         description=description,
+        specifications=specifications,
         discount_percent=discount_percent,
         image=image,
     )
@@ -276,6 +299,11 @@ def api_seller_update_product(request, product_id):
         name = request.POST.get('name', product.name).strip()
         category = request.POST.get('category', product.category).strip()
         description = request.POST.get('description', product.description).strip()
+        specifications = product.specifications
+        if 'specifications' in request.POST:
+            specifications, specifications_error = _parse_specifications(request.POST.get('specifications'))
+            if specifications_error:
+                return JsonResponse({'error': specifications_error}, status=400)
         raw_price = request.POST.get('price', str(product.price)).strip()
         raw_discount_percent = request.POST.get(
             'discount_percent',
@@ -317,6 +345,7 @@ def api_seller_update_product(request, product_id):
         product.category = category
         product.price = price
         product.description = description
+        product.specifications = specifications
         product.discount_percent = discount_percent
         if image is not None:
             product.image = image

@@ -1023,6 +1023,15 @@ body {
 .seller-name, .product-description { color: #6b7280; }
 .product-detail-price { color: #4f46e5; margin: 18px 0; }
 .product-description { white-space: pre-wrap; line-height: 1.7; min-height: 90px; }
+.product-specifications { margin: 24px 0; }
+.product-specification-table, .specification-input-table { width: 100%; border-collapse: collapse; }
+.product-specification-table th, .product-specification-table td,
+.specification-input-table th, .specification-input-table td { padding: 10px 12px; border: 1px solid #e5e7eb; text-align: left; }
+.product-specification-table td:first-child { width: 38%; background: #f8fafc; font-weight: 600; }
+.specification-input-table th { background: #f8fafc; }
+.specification-input-table input { width: 100%; min-width: 100px; border: 1px solid #d1d5db; border-radius: 8px; padding: 8px 10px; }
+.specification-editor { display: grid; gap: 10px; }
+.specification-remove { padding: 8px 10px; }
 .product-detail-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .login-form textarea { resize: vertical; border: 1px solid #d1d5db; border-radius: 10px; padding: 12px 14px; font-size: 15px; }
 @media (max-width: 768px) { .product-detail-panel { grid-template-columns: 1fr; gap: 24px; padding: 18px; } .product-detail-image-wrap { min-height: 260px; } }

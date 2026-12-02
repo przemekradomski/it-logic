@@ -1,3 +1,5 @@
+import SpecificationEditor from './SpecificationEditor';
+
 const categories = [
   'Laptopy',
   'Komputery',
@@ -33,6 +35,8 @@ function SellerProductForm({ onSubmit, onCancel, loading, error }) {
         Opis produktu
         <textarea name="description" maxLength={5000} rows={6} placeholder="Opis, parametry i najważniejsze informacje o produkcie" />
       </label>
+
+      <SpecificationEditor />
 
       <label>
         Promocja (%)

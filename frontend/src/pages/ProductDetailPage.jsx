@@ -74,6 +74,20 @@ function ProductDetailPage({
           <p className="product-description">
             {product.description || 'Sprzedawca nie dodał jeszcze opisu tego produktu.'}
           </p>
+          {product.specifications?.length > 0 && (
+            <section className="product-specifications" aria-labelledby="product-specifications-heading">
+              <h2 id="product-specifications-heading" className="h5">Specyfikacja sprzętu</h2>
+              <div className="table-responsive">
+                <table className="product-specification-table">
+                  <tbody>
+                    {product.specifications.map((item, index) => (
+                      <tr key={`${item.name}-${index}`}><td>{item.name}</td><td>{item.value}</td></tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
           <button
             type="button"
             className="primary-button"
